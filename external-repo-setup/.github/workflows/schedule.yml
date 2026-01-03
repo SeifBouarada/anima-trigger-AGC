@@ -1,0 +1,39 @@
+name: Run Content Scrapers
+
+on:
+  schedule:
+    # Runs every 6 hours (at 00:00, 06:00, 12:00, and 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+jobs:
+  scrape-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Psy Content Updater
+        env:
+          NEXT_PUBLIC_STRAPI_API_URL: ${{ secrets.STRAPI_URL }}
+          STRAPI_TOKEN_1: ${{ secrets.STRAPI_TOKEN_1 }}
+          STRAPI_TOKEN_2: ${{ secrets.STRAPI_TOKEN_2 }}
+          STRAPI_TOKEN_3: ${{ secrets.STRAPI_TOKEN_3 }}
+          # Add more tokens as needed in GitHub Secrets
+        run: npm run update-content
+
+      # Uncomment if you want to run events scraper too
+      # - name: Run Events Importer
+      #   env:
+      #     NEXT_PUBLIC_STRAPI_API_URL: ${{ secrets.STRAPI_URL }}
+      #     STRAPI_TOKEN_1: ${{ secrets.STRAPI_TOKEN_1 }}
+      #   run: npm run import-events
